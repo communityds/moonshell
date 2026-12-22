@@ -124,7 +124,7 @@ if [[ ! $(basename "x$0") =~ "bash"$ ]]; then
                 -sX PUT \
                 -H "X-aws-ec2-metadata-token-ttl-seconds: 2" \
                 "http://169.254.169.254/latest/api/token")
-            if [[ -z ${TOKEN-} ]]; then
+            if [[ ${TOKEN-} ]]; then
                 # Is an AWS server
                 INSTANCE_ROLE_ARN="$(curl -s \
                     -H "X-aws-ec2-metadata-token: ${TOKEN-}" \
