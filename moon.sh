@@ -121,7 +121,7 @@ if [[ ! $(basename "x$0") =~ "bash"$ ]]; then
         # The script/process requires credentials
         if [[ -z ${AWS_ACCESS_KEY_ID-} ]] && [[ -z ${AWS_DEFAULT_PROFILE-} ]]; then
             TOKEN=$(curl --connect-timeout 0.2 \
-                -sIX PUT \
+                -sX PUT \
                 -H "X-aws-ec2-metadata-token-ttl-seconds: 2" \
                 "http://169.254.169.254/latest/api/token")
             if [[ -z ${TOKEN-} ]]; then
