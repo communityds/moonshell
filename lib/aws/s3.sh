@@ -8,8 +8,8 @@ s3_cp () {
         return 1
     fi
     local stack_name="$1"
-    local src="$(s3_path_sanitise ${2})"
-    local dst="$(s3_path_sanitise ${3})"
+    local src="${2#/}"
+    local dst="${3#/}"
     shift 3
     local options="$*"
 
@@ -70,7 +70,7 @@ s3_download () {
     fi
     # Download a named object from ${s3_bucket_name}
     local stack_name="$1"
-    local source="$(s3_path_sanitise ${2})" # Remote
+    local source="${2#/}" # Remote
     local destination="$3" # Local
     shift 3
     local options="$*"
@@ -213,7 +213,7 @@ s3_ls () {
         return 1
     fi
     local stack_name="$1"
-    local location="$(s3_path_sanitise ${2-} 2>/dev/null)"
+    local location="${2#/}"
 
     local s3_bucket_name=$(s3_stack_bucket_name ${stack_name})
     if [[ -z ${s3_bucket_name-} ]]; then
@@ -222,7 +222,9 @@ s3_ls () {
 
     local s3_url="s3://${s3_bucket_name}/${location-}"
     echoerr "INFO: Listing objects in: ${s3_url}"
-    aws s3 ls --region ${AWS_REGION} ${s3_url}
+    aws s3 ls \
+        --region ${AWS_REGION} \
+        "${s3_url}"
 }
 
 s3_mv () {
@@ -231,8 +233,8 @@ s3_mv () {
         return 1
     fi
     local stack_name="$1"
-    local src="$(s3_path_sanitise ${2})"
-    local dst="$(s3_path_sanitise ${3})"
+    local src="${2#/}"
+    local dst="${3#/}"
     shift 3
     local options="$*"
 
@@ -252,18 +254,6 @@ s3_mv () {
         "s3://${s3_bucket_name}/${src-}" \
         "s3://${s3_bucket_name}/${dst-}" \
         ${options-}
-}
-
-s3_path_sanitise () {
-    if [[ $# -lt 1 ]] ;then
-        echoerr "Usage: ${FUNCNAME[0]} PREFIX"
-        return 1
-    fi
-    # We must strip ^/ from all s3 paths
-    local s3_path="$*"
-
-    echo "${s3_path-}" \
-        | sed -e 's/^\/*//'
 }
 
 s3_purge_versions () {
@@ -304,13 +294,21 @@ s3_rm () {
         return 1
     fi
     local stack_name="$1"
-    local file_path="$(s3_path_sanitise ${2})"
+    local file_path="${2#/}"
     shift 2
     local options="$*"
 
-    local s3_bucket=$(s3_stack_bucket_name ${stack_name})
+    local s3_bucket_name=$(s3_stack_bucket_name ${stack_name})
+    if [[ -z ${s3_bucket_name-} ]]; then
+        return 1
+    fi
 
-    aws s3 rm "s3://${s3_bucket}/${file_path-}" ${options-}
+    local s3_url="s3://${s3_bucket_name}/${location-}"
+
+    aws s3 rm \
+        --region ${AWS_REGION} \
+        "${s3_url}" \
+        ${options-}
 }
 
 s3_stack_bucket_name () {
@@ -435,7 +433,7 @@ s3_upload () {
     # Upload a named object to ${s3_bucket_name}
     local stack_name="$1"
     local source="$2" # Local
-    local destination="$(s3_path_sanitise ${3})" # Remote
+    local destination="${3#/}" # Remote
     shift 3
     local options="$*"
 
@@ -469,7 +467,7 @@ s3_upload_file () {
     fi
     local s3_bucket_name="$1"
     local source="$2"
-    local destination="$(s3_path_sanitise ${3})"
+    local destination="${3#/}"
     shift 3
     local options="$*"
 
@@ -502,7 +500,7 @@ s3_upload_path () {
     fi
     local s3_bucket_name="$1"
     local source="$2"
-    local destination="$(s3_path_sanitise ${3})"
+    local destination="${3#/}"
     shift 3
     local options="$*"
 
@@ -524,7 +522,7 @@ s3_upload_multipart () {
     # Upload a named object to ${s3_bucket_name} using the multipart upload API
     local s3_bucket_name="$1"
     local source="$(realpath ${2})"
-    local destination="$(s3_path_sanitise ${3})"
+    local destination="${3#/}"
     shift 3
     local options="$*"
 

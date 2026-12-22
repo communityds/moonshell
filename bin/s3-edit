@@ -14,7 +14,7 @@ if [[ $# -lt 2 ]]; then
 else
     ENVIRONMENT=$1
     # Strip any / prefix
-    FILE_PATH="$(s3_path_sanitise ${2})"
+    FILE_PATH="${2#/}"
 fi
 
 stack_name
